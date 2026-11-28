@@ -1,0 +1,11 @@
+[Unit]
+Description=NgAccess self-host Convex backup (nightly, restic)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ngs-convex-backup.sh nightly
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h

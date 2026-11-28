@@ -1,0 +1,45 @@
+# Geri yükleme provası (A4). Canlıdan ayrı proje adı, ayrı ağlar, yalnız 127.0.0.1:3310/3311.
+# backend + postgres yalnız internal ağda (internete/gateway'e/SMTP'ye çıkamaz).
+# Kullanım: RESTORE_ROOT=/opt/ngs-restore-test docker compose -p ngs-convex-restore -f restore-compose.yml --env-file /opt/ngs-convex/.env up -d
+name: ngs-convex-restore
+services:
+  postgres:
+    image: postgres:17.7-alpine@sha256:bb377b7239d2774ac8cc76f481596ce96c5a6b5e9d141f6d0a0ee371a6e7c0f2
+    mem_limit: 1g
+    shm_size: 256m
+    environment:
+      POSTGRES_USER: convex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing}
+      POSTGRES_DB: convex_self_hosted
+    volumes: ["${RESTORE_ROOT:?missing}/pg:/var/lib/postgresql/data"]
+    networks: [internal]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U convex -d convex_self_hosted"], interval: 3s, timeout: 3s, retries: 30 }
+  backend:
+    image: ghcr.io/convex/convex-backend:7925f9b2a031fbd4b8dca10c3b4d6e9a44865acc@sha256:6ceb93e1ca977452501be41dd8e9e66e6130a2f4078c9d28ad8178a80365cd6c
+    mem_limit: 2g
+    stop_signal: SIGINT
+    stop_grace_period: 10s
+    volumes: ["${RESTORE_ROOT:?missing}/backend:/convex/data"]
+    environment:
+      - INSTANCE_NAME=convex-self-hosted
+      - INSTANCE_SECRET=${INSTANCE_SECRET:?missing}
+      - POSTGRES_URL=postgresql://convex:${POSTGRES_PASSWORD}@postgres:5432
+      - DO_NOT_REQUIRE_SSL=1
+      - CONVEX_CLOUD_ORIGIN=http://127.0.0.1:3310
+      - CONVEX_SITE_ORIGIN=http://127.0.0.1:3311
+      - DISABLE_BEACON=true
+      - DISABLE_METRICS_ENDPOINT=true
+      - RUST_LOG=warn
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [internal]
+    healthcheck: { test: curl -f http://localhost:3210/version, interval: 3s, start_period: 20s }
+  proxy:
+    image: nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284
+    mem_limit: 64m
+    volumes: ["/opt/ngs-convex/proxy/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    ports: ["127.0.0.1:3310:3210", "127.0.0.1:3311:3211"]
+    networks: [internal, edge]
+    depends_on: { backend: { condition: service_healthy } }
+networks:
+  internal: { internal: true }
+  edge: {}

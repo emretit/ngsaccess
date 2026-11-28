@@ -1,0 +1,10 @@
+[Unit]
+Description=NgAccess Convex nightly backup 03:30 TR (pg_dump + convex export + prune/check)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Europe/Istanbul
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

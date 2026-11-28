@@ -1,0 +1,10 @@
+[Unit]
+Description=NgAccess Convex hourly backup (pg_dump + files)
+
+[Timer]
+OnCalendar=*-*-* *:15:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
