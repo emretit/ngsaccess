@@ -118,3 +118,27 @@ it("keeps the two-day employment boundary, today's TR visitor update, and undate
   await t.run(ctx => ctx.db.patch(ids.formerId, { updatedAt: undefined }));
   expect(await user.query(pdksBatchRefs.todayAvailability, { projectId: ids.projectId, date, roster })).toEqual([date]);
 });
+
+it.each([
+  { deactivatedAt: "2026-11-24", employmentEndDate: undefined, eligible: false },
+  { deactivatedAt: "2026-11-25", employmentEndDate: undefined, eligible: true },
+  { deactivatedAt: "2026-11-26", employmentEndDate: undefined, eligible: true },
+  // Legacy timestamps are validated and converted to the TR calendar day.
+  { deactivatedAt: "2026-11-24T12:00:00Z", employmentEndDate: undefined, eligible: false },
+  { deactivatedAt: "2026-11-26T12:00:00Z", employmentEndDate: undefined, eligible: true },
+  // UTC Nov 24 is Nov 25 in TR: retain the inclusive two-day boundary.
+  { deactivatedAt: "2026-11-24T21:00:00Z", employmentEndDate: undefined, eligible: true },
+  { deactivatedAt: "2026-11-24", employmentEndDate: "2026-11-26", eligible: true },
+  { deactivatedAt: "2026-11-26", employmentEndDate: "2026-11-24", eligible: false },
+  { deactivatedAt: "broken", employmentEndDate: undefined, eligible: true },
+  { deactivatedAt: "2026-02-30T12:00:00Z", employmentEndDate: undefined, eligible: true },
+  { deactivatedAt: "2026-11-24T99:00:00Z", employmentEndDate: undefined, eligible: true },
+  { deactivatedAt: "2026-11-24", employmentEndDate: "broken", eligible: true },
+])("uses the TR deactivation fallback with employment end date priority: %j", async ({ deactivatedAt, employmentEndDate, eligible }) => {
+  const { t, user, ids, roster } = await fixture();
+  await t.run(async ctx => {
+    await ctx.db.patch(ids.formerId, { employmentEndDate, deactivatedAt });
+    await ctx.db.insert("cardReadings", { projectId: ids.projectId, employeeId: ids.formerId, cardNo: "former", accessTime: `${date}T08:00:00Z`, accessStatus: "izin_verildi", direction: "entry" });
+  });
+  expect(await user.query(pdksBatchRefs.todayAvailability, { projectId: ids.projectId, date, roster })).toEqual(eligible ? [date] : []);
+});

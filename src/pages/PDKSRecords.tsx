@@ -114,6 +114,7 @@ function PDKSContent({
         </div>
         {isLoading && view.progress && <p role="status">Hesaplanıyor · {view.progress}</p>}
         {view.updatedAt && <p className="text-xs text-muted-foreground">{view.live ? "Son güncelleme" : "Son hesaplama"} {new Date(view.updatedAt).toLocaleTimeString("tr-TR")}{view.live ? " · Canlı" : " · Önbellekteki son hesaplama"}</p>}
+        {view.live && view.availabilityUnknown && <p role="status" className="text-xs text-muted-foreground">Bilinmeyen kart taraması sınırı aşıldı; devamsızlık kesin değil</p>}
         <PDKSFilterBar
           values={filters}
           onChange={setFilters}

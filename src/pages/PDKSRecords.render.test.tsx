@@ -15,7 +15,8 @@ vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ can: () => t
 vi.mock("@/lib/pdksBatches", async original => ({ ...await original<typeof import("@/lib/pdksBatches")>(), loadPdksTable: (...args: unknown[]) => state.history(...args) }));
 // Keep the real page, view/data hooks, React scheduler and Convex subscriptions.
 // Only peripheral UI and the network transport are replaced.
-vi.mock("@/components/shared/PageTemplate", () => ({ PageTemplate: ({ title, children }: { title: string; children: ReactNode }) => <main><h1>{title}</h1>{children}</main> }));
+vi.mock("@/components/shared/PageTemplate", () => ({ PageTemplate: ({ title, children, filters }: { title: string; children: ReactNode; filters?: ReactNode }) => <main><h1>{title}</h1>{filters}{children}</main> }));
+vi.mock("@/components/pdks/dashboard/PDKSFilterBar", () => ({ PDKSFilterBar: () => null }));
 vi.mock("@/components/pdks/records/PdksRecordsResults", () => ({ PdksRecordsResults: ({ view }: { view: PdksRecordsView }) => <output>{view.isLoading ? "loading" : view.records.map(row => row.name).join(",") || "empty"}<button onClick={view.refresh}>refresh</button></output> }));
 
 const listeners = new Set<() => void>();
@@ -23,6 +24,7 @@ const empty: never[] = [];
 const roster = [{ employeeId: "employee", cardNumber: "1" }];
 const row = { id: "employee", name: "Prova Employee", days: [], status: "absent", noShift: false };
 let pending = false;
+let availabilityUnknown = false;
 let batch = { kind: "table", rows: [row], availableDates: [], hasFlexible: false, eligibleEmployeeIds: ["employee"] };
 const discovery = { ...batch, rows: empty };
 const client = {
@@ -31,6 +33,7 @@ const client = {
       if (pending) return undefined;
       const name = getFunctionName(query);
       if (name.endsWith(":todayRoster")) return roster;
+      if (name.endsWith(":todayAvailability") && availabilityUnknown) return null;
       if (name.endsWith(":calculate")) return args.availabilityOnly ? discovery : batch;
       return empty;
     },
@@ -50,6 +53,7 @@ beforeEach(() => {
   state.projectId = "project";
   state.history.mockResolvedValue([row]);
   pending = false;
+  availabilityUnknown = false;
   roster.splice(0, roster.length, { employeeId: "employee", cardNumber: "1" });
   batch = { ...batch, rows: [row] };
   Object.defineProperty(document, "hidden", { value: false, configurable: true });
@@ -79,6 +83,18 @@ it("renders the real PDKS page through loading, live results and badge updates",
   await notify();
   expect(host.textContent).toContain("Badge Updated");
   expect(host.textContent).not.toContain("PDKS kayıtları yüklenemedi");
+});
+
+it("shows availability uncertainty beside the live label and clears it when resolved", async () => {
+  availabilityUnknown = true;
+  await mount();
+  const warning = "Bilinmeyen kart taraması sınırı aşıldı; devamsızlık kesin değil";
+  expect(host.textContent).toContain("Canlı");
+  expect(host.textContent).toContain(warning);
+  expect(host.textContent).toContain("Prova Employee");
+  availabilityUnknown = false;
+  await notify();
+  expect(host.textContent).not.toContain(warning);
 });
 
 it("renders historical snapshots with all five live query sets skipped", async () => {

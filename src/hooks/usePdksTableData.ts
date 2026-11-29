@@ -122,7 +122,7 @@ export const usePdksTableData = (filters?: PdksTableFilters) => {
   const endDate = "endDate" in args ? args.endDate : args.date;
 
   return {
-    error: snapshot.error, refresh: snapshot.refresh, progress: snapshot.progress, live: snapshot.live, updatedAt: snapshot.updatedAt,
+    error: snapshot.error, refresh: snapshot.refresh, progress: snapshot.progress, live: snapshot.live, updatedAt: snapshot.updatedAt, availabilityUnknown: snapshot.availabilityUnknown,
     tableData: tableData ?? [],
     allRecords: tableData ?? [],
     tableRecords: filterPdksRows(tableData ?? [], filters?.statusFilter),

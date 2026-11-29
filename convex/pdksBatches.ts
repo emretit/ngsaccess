@@ -13,7 +13,7 @@ import { addWorkDate, pdksWorkDayRange } from "./lib/pdksWorkDay";
 import { buildPeriodDateKeys } from "./lib/pdksCalc";
 import { loadPdksPolicies } from "./lib/pdksRules";
 import { isPdksIncludedReading } from "./lib/pdksSource";
-import { trDateKey, trTodayKey, trDayRangeISO } from "./lib/trDate";
+import { trDateKey, trTodayKey, trDayRangeISO, toUtcISO } from "./lib/trDate";
 import { canSeePayInProject } from "./lib/payVisibility";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -193,12 +193,20 @@ export const todayAvailability = authedQuery({
       if (eligible(reading)) return [today];
     }
     // This live hint excludes deleted/moved IDs and stale departed employees/visitors.
-    // Late device events for those people remain in snapshot/payroll source ranges.
+    // Late device events and new scans with their old cards remain in snapshot/payroll
+    // source ranges, even though this live hint excludes both for stale departures.
     const employees = await readBoundedPdks(ctx.db.query("employees").withIndex("by_project", q => q.eq("projectId", projectId)), pdksReadBudget());
     const recentEndDate = addWorkDate(today, -2);
     const candidates = employees.filter(employee => {
       if (ids.has(employee._id)) return false;
-      if (employee.isVisitor !== true && employee.employmentEndDate && employee.employmentEndDate < recentEndDate) return false;
+      let endDate = employee.employmentEndDate ?? employee.deactivatedAt;
+      // Writers store TR date keys. Accept legacy timestamps only after validation;
+      // malformed values must retain the candidate rather than break the live table.
+      if (endDate && !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+        const iso = toUtcISO(endDate);
+        endDate = iso ? trDateKey(iso) : undefined;
+      }
+      if (employee.isVisitor !== true && endDate && endDate < recentEndDate) return false;
       const updatedAt = employee.updatedAt;
       if (employee.isVisitor && employee.isActive === false && updatedAt && Number.isFinite(Date.parse(updatedAt)) && trDateKey(updatedAt) < today) return false;
       return true;

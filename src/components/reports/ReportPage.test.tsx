@@ -13,11 +13,11 @@ import { buildPersonMonthRows } from '@/lib/reports/personMonth';
 import { dailyReportArgs } from '@/lib/reports/query';
 import { REPORTS, type ReportDefinition } from '@/lib/reports/registry';
 import Reports from '@/pages/Reports';
-const mocks = vi.hoisted(() => ({ permissionsLoading: false, reportsAllowed: true, role: 'project_user', scoped: false, snapshotPending: false, query: vi.fn(), convexQuery: vi.fn() }));
+const mocks = vi.hoisted(() => ({ availabilityUnknown: false, live: false, permissionsLoading: false, reportsAllowed: true, role: 'project_user', scoped: false, snapshotPending: false, query: vi.fn(), convexQuery: vi.fn() }));
 vi.mock('@/components/auth/AuthProvider', () => ({ useAuth: () => ({ profile: { role: mocks.role, _id: 'user-a' } }) }));
 vi.mock('@/hooks/useActiveProjectScope', () => ({ useActiveProjectScope: () => ({ loading: false, projectId: mocks.scoped ? 'project-a' : null }) }));
 vi.mock('@/hooks/usePdksSnapshot', () => ({
-  usePdksTableSnapshot: (args: unknown) => ({ data: (() => { const data = mocks.query('pdksBatches:table', args); return mocks.snapshotPending ? undefined : data; })(), refresh: vi.fn() }),
+  usePdksTableSnapshot: (args: unknown) => ({ data: (() => { const data = mocks.query('pdksBatches:table', args); return mocks.snapshotPending ? undefined : data; })(), refresh: vi.fn(), live: mocks.live, availabilityUnknown: mocks.availabilityUnknown, updatedAt: 1 }),
   usePdksPayrollSnapshot: (args: unknown) => ({ data: mocks.query('pdksBatches:payroll', args), refresh: vi.fn() }),
 }));
 vi.mock('convex/react', () => ({ useQuery: mocks.query, useConvex: () => ({ query: mocks.convexQuery }) }));
@@ -25,8 +25,16 @@ const definition: ReportDefinition = { slug: 'example', group: 'gunluk', title: 
   { key: 'name', label: 'Ad Soyad', defaultVisible: true, value: row => row.kind === 'daily' ? row.name : null },
   { key: 'department', label: 'Departman', defaultVisible: true, value: row => row.kind === 'daily' ? row.department : null },
 ] };
-afterEach(() => { vi.unstubAllGlobals(); mocks.permissionsLoading = false; mocks.reportsAllowed = true; mocks.role = 'project_user'; mocks.scoped = false; mocks.snapshotPending = false; mocks.query.mockReset(); });
+afterEach(() => { vi.unstubAllGlobals(); mocks.availabilityUnknown = false; mocks.live = false; mocks.permissionsLoading = false; mocks.reportsAllowed = true; mocks.role = 'project_user'; mocks.scoped = false; mocks.snapshotPending = false; mocks.query.mockReset(); });
 describe('generic report display', () => {
+  it.each([false, true])('shows the live availability warning only for unknown scans: %s', unknown => {
+    mocks.live = true;
+    mocks.availabilityUnknown = unknown;
+    mocks.query.mockReturnValue([]);
+    const html = renderToStaticMarkup(<ReportResults definition={definition} projectId={'project-a' as Id<'projects'>} from="2026-11-27" to="2026-11-27" person="" year={2026} month={11} />);
+    expect(html).toContain('Canlı');
+    expect(html.includes('Bilinmeyen kart taraması sınırı aşıldı; devamsızlık kesin değil')).toBe(unknown);
+  });
   it('honors saved column hiding for both the header and data', () => {
     const hidden = toggleHiddenColumn([], 'department');
     vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(hidden) });

@@ -39,6 +39,6 @@ export function usePdksTableSnapshot(args: TableArgs | "skip") {
   const live = args !== "skip" && (args.startDate ?? args.date ?? today) === today && (args.endDate ?? args.date ?? today) === today;
   const current = usePdksLiveTable(live ? args : "skip");
   const snapshot = usePdksRequest(live ? "skip" : args, loadPdksTable);
-  return { ...(live ? current : snapshot), live };
+  return { ...(live ? current : snapshot), live, availabilityUnknown: live && current.availabilityUnknown };
 }
 export const usePdksPayrollSnapshot = (args: PayrollArgs | "skip") => usePdksRequest(args, loadPdksPayroll);

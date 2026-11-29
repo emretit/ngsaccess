@@ -35,6 +35,7 @@ function DailyResults(props: ReportResultsProps) {
   return <ReportPage days={days} projectId={props.projectId} onClear={props.onClear} definition={props.definition} rows={rows} loading={data === undefined} meta={meta(props)}>
     {data === undefined && once.progress && <p role="status">Hesaplanıyor · {once.progress}</p>}
     {once.updatedAt && <p className="text-xs text-muted-foreground">{once.live ? "Son güncelleme" : "Son hesaplama"} {new Date(once.updatedAt).toLocaleTimeString("tr-TR")}{once.live ? " · Canlı" : ""}</p>}
+    {once.live && once.availabilityUnknown && <p role="status" className="text-xs text-muted-foreground">Bilinmeyen kart taraması sınırı aşıldı; devamsızlık kesin değil</p>}
     {snapshot && <button type="button" onClick={once.refresh}>Verileri yenile</button>}
     {snapshot && <p className="text-xs text-muted-foreground">Rapor önbellekteki son hesaplamayı gösterir; güncel veriler için “Verileri yenile”.</p>}
   </ReportPage>;

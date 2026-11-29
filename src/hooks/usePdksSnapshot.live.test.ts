@@ -54,6 +54,14 @@ it("unknown shared availability does not block the live rows or surface a budget
   expect(result.data?.[0]?.name).toBe("v1");
   expect(result.error).toBeUndefined();
 });
+it.each([false, true])("passes shared availability uncertainty through the live snapshot: %s", unknown => {
+  state.availabilityUnknown = unknown;
+  expect(render(() => usePdksTableSnapshot({ projectId: "project" as Id<"projects">, date: trTodayKey() })).availabilityUnknown).toBe(unknown);
+});
+it("historical snapshots do not inherit live uncertainty", () => {
+  state.availabilityUnknown = true;
+  expect(render(() => usePdksTableSnapshot({ projectId: "project" as Id<"projects">, date: "2025-01-01" })).availabilityUnknown).toBe(false);
+});
 it("today uses bounded group subscriptions without reloading the full snapshot for badge changes", async () => {
   const args = { projectId: "project" as Id<"projects">, date: trTodayKey() };
   expect(render(() => usePdksTableSnapshot(args)).data?.[0]?.name).toBe("v1");

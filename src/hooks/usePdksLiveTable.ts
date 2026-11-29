@@ -69,6 +69,9 @@ export function usePdksLiveTable(input: TableArgs | "skip") {
   };
   const discovery = useStableQueries(request(true)) as Record<string, Result | Error | undefined>;
   const ready = args !== "skip" && roster !== undefined && unknownDates !== undefined && deviceAvailability !== undefined && groups.every(group => discovery[groupKey(group)] && !(discovery[groupKey(group)] instanceof Error));
+  const availabilityUnknown = unknownDates === null;
+  // A capped scan is inconclusive. Keep calculating from confirmed dates, and
+  // expose that uncertainty alongside the live rows instead of treating it as no events.
   const dates = new Set(unknownDates ?? []);
   let flexible = false;
   for (const result of Object.values(discovery)) if (result && !(result instanceof Error)) {
@@ -97,6 +100,6 @@ export function usePdksLiveTable(input: TableArgs | "skip") {
   const error = [rosterResult, unknownResult, deviceResult].find((value): value is Error => value instanceof Error)
     ?? failures.find(failure => !isPdksBudgetError(failure)) ?? groups.flatMap(group => group.length === 1 ? [discovery[groupKey(group)], results[groupKey(group)]] : []).find((value): value is Error => value instanceof Error);
   const completedGroups = Object.values(results).filter(result => result && !(result instanceof Error)).length;
-  return { data: data ?? cached?.data, error: error ? pdksErrorMessage(error) : undefined, updatedAt: cached?.updatedAt, refreshing: !complete, refresh: invalidatePdksSnapshots, availabilityUnknown: unknownResult === null,
+  return { data: data ?? cached?.data, error: error ? pdksErrorMessage(error) : undefined, updatedAt: cached?.updatedAt, refreshing: !complete, refresh: invalidatePdksSnapshots, availabilityUnknown,
     progress: `${completedGroups}/${groups.length} grup` };
 }
