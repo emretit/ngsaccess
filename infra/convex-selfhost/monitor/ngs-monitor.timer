@@ -1,0 +1,9 @@
+[Unit]
+Description=ngs-monitor her 5 dakikada
+
+[Timer]
+OnCalendar=*:0/5
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Sunucu geneli + NGS izleme (e-posta alarmı)
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ngs-monitor.sh
+Nice=10
+TimeoutStartSec=4min
