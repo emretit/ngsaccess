@@ -43,12 +43,12 @@ Bu belge plandır; hiçbir adım çalıştırılmadı. Hazırlanırken sunucuda 
 | Sal 1 Ara, 10:00 | **A9** Web build'i hazırla (yayınlamadan) | ben | — |
 | Sal 1 Ara, 22:00 | **A10** Kostüm provası (Cloud export → self-host import → sayım + reconcile dryRun) | ben | **[ONAY 7: canlı kişisel veri kopyası]** — Sal 1 Ara 20:00 |
 | Çar 2 Ara, gündüz | Bulunan sorunların düzeltmesi (varsa) + müşteri vardiya teyidi (02:00'de çalışan var mı) | ben + Emre | — |
-| **Çar 2 Ara, 21:00** | **A12** Go/no-go + **geçiş günü onay paketi** (ONAY 9–15) | Emre + ben | Çar 2 Ara 21:00 |
+| **Çar 2 Ara, 21:00** | **A12** Go/no-go + **geçiş günü onay paketi** (ONAY 9–14) | Emre + ben | Çar 2 Ara 21:00 |
 | **Per 3 Ara, 01:00** | B0 son kontrol | ben | — |
-| **Per 3 Ara, 02:00** | **T-0** B1 Cloud pause → … → B15 kabul (~03:00) | Emre + ben | ONAY 9–15 (paket) |
+| **Per 3 Ara, 02:00** | **T-0** B1 Cloud pause → … → B15 kabul (~03:00) | Emre + ben | ONAY 9–14 (paket) |
 | Per 3 Ara, 07:30 | T+1 duyurusu (sabah vardiyasından önce) + PDKS canlı izleme | Emre + ben | — |
 
-### Onaylar — tek liste (toplam 15 + 1 koşullu + 1 sonradan)
+### Onaylar — tek liste (14 kesin + 2 koşullu; cihaz komutu onayı yok)
 
 | # | Onay | Adım | Son saat |
 |---|---|---|---|
@@ -64,14 +64,13 @@ Bu belge plandır; hiçbir adım çalıştırılmadı. Hazırlanırken sunucuda 
 | 9 | Canlı kesim başlangıcı: Cloud pause + self-host overwrite import | B1, B3 | Çar 2 Ara 21:00 |
 | 10 | Canlı veri yazma: reconcile gerçek mod | B5 | 〃 |
 | 11 | Mevcut vhost değişikliği: card-relay upstream (yalnız ayar) | B8 | 〃 |
-| 12 | Cihaz komutu: httpHosts yazımı + test kapısı açma | B10, B13 | 〃 |
-| 13 | Web yayını | B11 | 〃 |
-| 14 | Mobil yayın düğmesi (onay geldiyse) | B12 | 〃 |
-| 15 | *(koşullu)* Canlı veri yazma: projede 465'li SMTP varsa 587/STARTTLS'e çevirme | B13 sonrası | 〃 |
+| 12 | Web yayını | B11 | 〃 |
+| 13 | Mobil yayın düğmesi (onay geldiyse) | B12 | 〃 |
+| 14 | *(koşullu)* Canlı veri yazma: projede 465'li SMTP varsa 587/STARTTLS'e çevirme | B13 sonrası | 〃 |
 | **Sonradan:** | | | |
-| 16 | Cloud silme | C5 | D+30 (2 Ocak 2027 civarı) |
+| 15 | Cloud silme | C5 | D+30 (2 Ocak 2027 civarı) |
 
-Sayım: geçişten önce 7 kesin + 1 koşullu, geçiş günü 6 kesin + 1 koşullu (A12'de tek paket), sonra 1.
+Sayım: geçişten önce 7 kesin + 1 koşullu, geçiş günü 5 kesin + 1 koşullu (A12'de tek paket), sonra 1. Cihaz komutu onayı **düştü** (B10 atlandı, kapı açma testi geçiş gecesi yapılmaz).
 
 ---
 
@@ -102,11 +101,11 @@ Sayım: geçişten önce 7 kesin + 1 koşullu, geçiş günü 6 kesin + 1 koşul
 - [ ] B7. T+21: olay köprüsünü yeni adrese çevir, kuyruğu boşalt
 - [ ] B8. T+24: card-relay (8090) upstream'i, yalnız ayar (canlı trafik yok) **[ONAY 11]**
 - [ ] B9. T+26: Windows/IDE köprüsü, yalnız ayar notu (canlıda yok)
-- [ ] B10. T+28: cihaz httpHosts yazımı (`selfHostForwarding`) **[ONAY 12]**
-- [ ] B11. T+33: web yayını **[ONAY 13]** — dönüşü zor nokta
-- [ ] B12. T+35: mobil "yayınla" düğmesi (onay geldiyse) **[ONAY 14]**
-- [ ] B13. T+36: smoke testleri (giriş, ana sayfa, PDKS, kart okutma, kapı açma, mail)
-- [ ] B14. T+50: olay mutabakatı (cihaz başına, geri okuma)
+- [x] B10. ~~T+28: cihaz httpHosts yazımı~~ — **ATLANIR** (A8: doğrudan Cloud'a gönderen cihaz yok, çift olay riski)
+- [ ] B11. T+33: web yayını **[ONAY 12]** — dönüşü zor nokta
+- [ ] B12. T+35: mobil "yayınla" düğmesi (onay geldiyse) **[ONAY 13]**
+- [ ] B13. T+36: smoke testleri (giriş, ana sayfa, PDKS, kart okutma, mail)
+- [ ] B14. T+50: olay mutabakatı (cihaz başına sayım, gerekirse gateway geri okuma) — B7 ile birlikte cihaz tarafındaki tek kontrol
 - [ ] B15. T+60 (03:00): kabul + "sonra" sağlık görüntüsü; 07:30'da T+1 duyurusu
 
 ### C. Geçişten sonra
@@ -114,7 +113,7 @@ Sayım: geçişten önce 7 kesin + 1 koşullu, geçiş günü 6 kesin + 1 koşul
 - [ ] C2. Prova kalıntılarını sil (test hesabı doğrulaması, `secrets/prova-env/`, prova export'u, `/tmp/ngs-selfhost`)
 - [ ] C3. 1. hafta: her gün yedek kontrolü; Per 10 Ara'da ikinci geri yükleme provası
 - [ ] C4. Mobil: onay geldiyse yayın; eski sürüm takibi, duyuru tekrarı
-- [ ] C5. D+30 (~2 Ocak 2027): Cloud son export'u arşivle → Cloud'u sil **[ONAY 16]**
+- [ ] C5. D+30 (~2 Ocak 2027): Cloud son export'u arşivle → Cloud'u sil **[ONAY 15]**
 
 ---
 
@@ -211,13 +210,14 @@ Neden şart: Cloud durdurulunca köprünün POST'ları başarısız olur. Bugün
 
 - **`MAIL_SECRET_KEY` ve `FINGERPRINT_TEMPLATE_KEY` Cloud'dakiyle birebir aynı olmalı.** Farklı olursa DB'deki şifreli SMTP parolası ve parmak izi şablonları çözülemez. B13'te ikisi de test edilir.
 - **JWT: yeni anahtar çifti (karar).** Issuer `https://site.ngsplus.app` olduğu için herkes zaten yeniden giriş yapacak. Prova çifti kullanılmaz, yenisi üretilir.
-- **Mail (karar):** sistem mailleri **Resend API** ile (443, izinli, `send.ngsplus.app` doğrulanmış). Hetzner giden 465'i engelliyor. Projede 465'li SMTP ayarı varsa geçişten sonra 587/STARTTLS'e çevrilir **[ONAY 15]**. A10'da prova verisinden hangi projelerin SMTP portu 465 olduğu listelenir (yalnız port alanı; parola okunmaz).
+- **Mail (karar):** sistem mailleri **Resend API** ile (443, izinli, `send.ngsplus.app` doğrulanmış). Hetzner giden 465'i engelliyor. Projede 465'li SMTP ayarı varsa geçişten sonra 587/STARTTLS'e çevrilir **[ONAY 14]**. A10'da prova verisinden hangi projelerin SMTP portu 465 olduğu listelenir (yalnız port alanı; parola okunmaz).
 - **Doğrulama:** `convex env list` yalnız isimleri gösterir, beklenen grup tam. `/.well-known/openid-configuration` issuer'ı `https://site.ngsplus.app`.
 - **Geri alma:** env sil / önceki deploy'u yeniden push et. Cloud etkilenmez.
 
 ### A8. Envanter (salt okuma) — Pzt 30 Kas 11:00, ben, 30 dk — **[ONAY 6]**
 - Gateway üzerinden her cihazın `GET /ISAPI/Event/notification/httpHosts` değeri okunur; token'lar maskelenir. Hangi cihaz Cloud `/card-reader`'a doğrudan gönderiyor, hangisi yalnız gateway → köprü yolunu kullanıyor, listelenir. 10 cihazın model/firmware'i ve olay tamponu (AcsEvent geri okuma süresi) not edilir.
-- **Çıktı:** B10'daki cihaz listesi (`deviceIds`) + her cihazın eski httpHosts değeri (geri alma için saklanır).
+- **Çıktı (2026-11-29 yapıldı):** [SELF_HOST_CIHAZ_ENVANTER_2026-11-29.md](SELF_HOST_CIHAZ_ENVANTER_2026-11-29.md) — 8 kayıt, canlı tek Hik ANKA001; doğrudan Cloud'a gönderen yok → **B10 atlanır**. ANKA001'in mevcut httpHosts değeri raporda maskeli yedekli.
+- **Yeni cihaz kurulursa:** geçişten sonra doğrudan self-host'a göre kurulur (ISUP → gateway yolu; gerekirse doğrudan HTTP adresi `https://site.ngsplus.app/card-reader`). Geçişten önce Cloud adresiyle yeni cihaz kurulmaz.
 
 ### A9. Web build'i hazırla — Sal 1 Ara 10:00, ben, 15 dk
 - `/tmp/ngs-cutover` içinde `VITE_CONVEX_URL=https://api.ngsplus.app VITE_CONVEX_SITE_URL=https://site.ngsplus.app npm run build` → `dist/`. **Yayınlanmaz.** `dist` içinde Cloud adresi geçmediği grep ile kontrol edilir.
@@ -245,7 +245,7 @@ Hepsi yeşil olmalı:
 - A10 provası geçti
 - Emre 01:00–04:00 uyanık ve erişilebilir
 
-Mobil onay durumu yalnız bilgi: yetişmediyse geçiş yine yapılır. Yeşilse Emre **geçiş günü onay paketini (ONAY 9–15)** verir.
+Mobil onay durumu yalnız bilgi: yetişmediyse geçiş yine yapılır. Yeşilse Emre **geçiş günü onay paketini (ONAY 9–14)** verir.
 
 ---
 
@@ -263,17 +263,17 @@ Mobil onay durumu yalnız bilgi: yetişmediyse geçiş yine yapılır. Yeşilse 
 | **T+21** | **B7** Köprüyü çevir | ben | `/etc/ngs-hik-event-bridge.env` içinde `CONVEX_SITE_URL=https://site.ngsplus.app` → `systemctl restart ngs-hik-event-bridge` | Kuyruk dosyaları 0'a iniyor, logda `forward` başarılı, self-host'ta yeni `cardReadings` var | Env'i Cloud'a geri al + restart + Resume. Self-host'a düşen olaylar Cloud'da geri okumayla tamamlanır. |
 | **T+24** | **B8** Card-relay (yalnız ayar) | ben | `ngs-card-relay` vhost'unda `set $convex_upstream site.ngsplus.app;` (önce dosya yedeği) → `nginx -t` → `systemctl reload nginx`. Canlı trafik yok. | vhost diff'i yalnız 1 satır; `nginx -t` geçti; diğer vhost'lar aynı | Yedek dosya + `nginx -t` + reload |
 | **T+26** | **B9** Diğer köprüler | — | Canlıda yok; işlem yok. Kurulum dokümanına yeni adres notu (`CONVEX_SITE_URL=https://site.ngsplus.app`) C2'de eklenir. | — | — |
-| **T+28** | **B10** Cihaz httpHosts | ben | `api.actions.selfHostForwarding.forwarding` önce GET (sayfalı), sonra `write:true, confirmHost:"site.ngsplus.app", deviceIds:[A8 listesi]`, sonra tekrar GET | Her cihaz yeni adreste, `written:true` | A8'de saklanan eski değer gateway ISAPI ile elle yazılır |
+| **T+28** | **B10** ~~Cihaz httpHosts~~ **ATLANIR** | — | Yapılmaz. A8 envanteri (`SELF_HOST_CIHAZ_ENVANTER_2026-11-29.md`): hiçbir cihaz Cloud `/card-reader`'a doğrudan göndermiyor; tek canlı cihaz ANKA001 olaylarını ISUP → gateway → köprü yoluyla iletiyor (httpHosts yalnız `EHome 157.90.114.86:7663`). `selfHostForwarding write:true` cihaza ikinci, doğrudan bir HTTP yolu ekler → her olay iki kez gelir (dedup yakalasa da gereksiz yük + token + geri alma işi). Olay yolunu yalnız B7 değiştirir. | — | — |
 | **T+33** | **B11** Web yayını | ben | `npx netlify-cli deploy --prod --no-build --dir /tmp/ngs-cutover/dist --site f2124c82-3578-4c31-9c0c-21bf4abd5a0a --message "4fab3b43 self-host"` | `curl https://ngsplus.app` yeni asset; tarayıcıda `wss://api.ngsplus.app` | Netlify önceki deploy'u Publish (~1 dk). **Kullanıcı yeni sisteme yazdıktan sonra Cloud'a dönüş = veri kaybı riski.** |
 | **T+35** | **B12** Mobil yayın | Emre | Onay geldiyse App Store "Release" / Play "Publish changes"; gelmediyse atlanır, onay gelince yapılır | Mağazada yeni sürüm | Geri çekme yok; yeni build gerekir |
-| **T+36** | **B13** Smoke (15 dk) | Emre + ben | (1) Emre'nin gerçek hesabıyla yeniden giriş → ana sayfa, Kişiler, **PDKS**. (2) Bir cihazda gerçek kart okutma → canlı akışta 10 sn içinde. (3) Test kapısında web'den kapı açma. (4) Şifre sıfırlama/test maili Emre'ye geliyor (Resend). (5) Parmak izi şablonu olan kişinin detayı hatasız (FINGERPRINT anahtarı). (6) Proje SMTP ayar ekranı parolayı çözüyor (MAIL_SECRET anahtarı). (7) Bir fotoğraf/ek açılıyor. (8) Telefon tarayıcısında `ngsplus.app` girişi (mobil yedek yol). | Hepsi geçti | İleri düzeltme; T+50'ye kadar düzelmeyen kritik hata = geri dönüş kararı |
+| **T+36** | **B13** Smoke (15 dk) | Emre + ben | (1) Emre'nin gerçek hesabıyla yeniden giriş → ana sayfa, Kişiler, **PDKS**. (2) Bir cihazda gerçek kart okutma → canlı akışta 10 sn içinde. (3) ~~kapı açma~~ geçiş gecesi yapılmaz (cihaz komutu); kart okutma (2) yolu doğrular, web'den kapı açma ilk gündüz Emre isterse ayrı onayla. (4) Şifre sıfırlama/test maili Emre'ye geliyor (Resend). (5) Parmak izi şablonu olan kişinin detayı hatasız (FINGERPRINT anahtarı). (6) Proje SMTP ayar ekranı parolayı çözüyor (MAIL_SECRET anahtarı). (7) Bir fotoğraf/ek açılıyor. (8) Telefon tarayıcısında `ngsplus.app` girişi (mobil yedek yol). | Hepsi geçti | İleri düzeltme; T+50'ye kadar düzelmeyen kritik hata = geri dönüş kararı |
 | **T+50** | **B14** Mutabakat | ben | Cihaz başına T-5 dk..T+50 aralığında olay sayısı: köprü logu + self-host `cardReadings`/`deviceEvents`. Eksik cihaz için gateway geri okuma; dedup çift üretmez. | Kayıp yok ya da geri okumayla kapandı | — |
-| **T+60** (03:00) | **B15** Kabul | Emre | `health-snapshot.sh > health-after-cutover.txt` (diğer servisler önce/sonra aynı). 465'li SMTP projesi varsa 587'ye çevrilir **[ONAY 15]**. 07:30'da T+1 duyurusu (§D-2). | Diff boş (ngs-convex hariç) | — |
+| **T+60** (03:00) | **B15** Kabul | Emre | `health-snapshot.sh > health-after-cutover.txt` (diğer servisler önce/sonra aynı). 465'li SMTP projesi varsa 587'ye çevrilir **[ONAY 14]**. 07:30'da T+1 duyurusu (§D-2). | Diff boş (ngs-convex hariç) | — |
 
 **Kesinti:** Yazma kesintisi T+0'dan T+33'e kadar (~35–40 dk, 02:00–02:40). Duyurudaki pencere 02:00–03:30. Kapılar yerel yetkiyle çalışır. Online karar isteyen akışlar (mobil QR kapı açma, ziyaretçi QR/PIN kiosku) bu sürede çalışmaz.
 
 **Geri dönüş noktaları:**
-1. **T+33'ten önce (web yayınından önce):** Cloud resume + köprü/nginx/httpHosts eski değer. Kayıp yok, ~10 dk.
+1. **T+33'ten önce (web yayınından önce):** Cloud resume + köprü/nginx eski değer (cihazda değişiklik yapılmadığı için cihaz geri alması yok). Kayıp yok, ~10 dk.
 2. **T+33'ten sonra:** Kullanıcılar yeni sisteme yazdı. Cloud'a dönmek, self-host export'unu Cloud'a overwrite etmek demek; Cloud şeması da daha eski (9 tablo yok). Bu yüzden bu noktadan sonra **ileri düzelt**, Cloud'a dönme.
 
 ---
@@ -306,7 +306,7 @@ Mobil onay durumu yalnız bilgi: yetişmediyse geçiş yine yapılır. Yeşilse 
 
 ### Cloud'un kapanışı
 - Cloud **paused** kalır, **resume edilmez**. Resume, birikmiş cron/scheduler işlerini çalıştırıp çift cihaz komutu/mail gönderebilir.
-- **~2 Ocak 2027 (D+30):** son export (paused'da okunabiliyorsa; değilse B2'deki `final.zip`) şifreli olarak Storage Box'a → Cloud deployment silinir **[ONAY 16]**.
+- **~2 Ocak 2027 (D+30):** son export (paused'da okunabiliyorsa; değilse B2'deki `final.zip`) şifreli olarak Storage Box'a → Cloud deployment silinir **[ONAY 15]**.
 
 ---
 
@@ -346,7 +346,7 @@ Mobil onay durumu yalnız bilgi: yetişmediyse geçiş yine yapılır. Yeşilse 
 
 ---
 
-## Riskler
+## Riskler (9)
 
 | # | Risk | Etki | Önlem |
 |---|---|---|---|
@@ -357,7 +357,8 @@ Mobil onay durumu yalnız bilgi: yetişmediyse geçiş yine yapılır. Yeşilse 
 | 5 | Çift yan etki (Cloud resume ya da self-host cron'u erken env ile) → çift cihaz komutu/mail | Yüksek | Yan etkili env yalnız B6'da, reconcile'dan sonra; Cloud resume yasak (T+33 sonrası) |
 | 6 | Şifreleme anahtarı uyuşmaz → parmak izi/SMTP verisi okunmaz | Yüksek | A7'de kasadan birebir aktarım, B13 (5)(6) testleri |
 | 7 | Alarm yalnız e-posta: gece arızası sabaha kadar fark edilmez; tek sunucuda Convex + gateway + Pafta | Orta | `restart: unless-stopped`, mem_limit'ler, saatlik yedek, 07:30 kontrolü, kart olayları kuyruk/geri okumayla kayıpsız |
-| 8 | Herkesin yeniden girişi + şifresini bilmeyenler, 8–10 Aralık açılışıyla üst üste binmesi | Düşük–orta | Geçiş açılıştan 5 gün önce; Resend ile şifre sıfırlama testi (B13-4) |
+| 8 | Cihaz saati manuel (ANKA001 `timeMode: manual`, NTP yok) → saat kayarsa olay zamanı ve ±10 dk dedup penceresi bozulur; ayrıca Cloud'daki model kaydı yanlış (DS-K1T807 yazıyor, cihaz DS-K1T804AMF) | Düşük–orta | B0'da cihaz saatini GET ile kontrol (bugün doğru); geçişten sonra NTP/gateway saat senkronu ve model kaydı düzeltmesi ayrı iş (cihaz yazma = ayrı onay) |
+| 9 | Herkesin yeniden girişi + şifresini bilmeyenler, 8–10 Aralık açılışıyla üst üste binmesi | Düşük–orta | Geçiş açılıştan 5 gün önce; Resend ile şifre sıfırlama testi (B13-4) |
 
 ## Geçişi iptal et (Cloud resume, yeni tarih)
 - A12'de bir madde kırmızı (özellikle A2, A3, A4).
@@ -377,6 +378,7 @@ Mobil onay durumu yalnız bilgi: yetişmediyse geçiş yine yapılır. Yeşilse 
 
 1. **T-0:** Perşembe 3 Aralık 2026 02:00 TR. Müşteri açılışı 8–10 Aralık.
 2. **Card-relay (ESP32), Windows köprüsü (DS-K2804), IDE MQTT köprüsü canlıda kullanılmıyor.** B8 yalnız ayar değişikliği; B9'da işlem yok.
+2a. **(2026-11-29, A8 envanteri)** Cihaz httpHosts yazımı (B10) **atlanır**: doğrudan Cloud'a gönderen cihaz yok. Cihaz tarafında geçiş = B7 (köprü `CONVEX_SITE_URL`) + B14 (sayım). Yeni cihazlar geçişten sonra self-host adresiyle kurulur.
 3. **Alarm kanalı yalnız e-posta:** Healthchecks.io e-posta + sunucu içi monitor e-postası (Resend). ntfy yok.
 4. **Mobil onayı yetişmezse yine geçiş yapılır;** mobil kullanıcılar birkaç gün web'i (telefon tarayıcısı) kullanır. Duyurular §D.
 5. **Mail:** sistem mailleri Resend; projede 465'li SMTP varsa 587/STARTTLS.
